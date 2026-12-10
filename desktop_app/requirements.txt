@@ -1,0 +1,3 @@
+# Runtime: none. The app uses only the Python standard library (tkinter, sqlite3).
+# Optional, only to build a standalone .exe:
+pyinstaller>=6.0

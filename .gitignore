@@ -1,0 +1,7 @@
+simulator
+simulator_test
+*.o
+__pycache__/
+*.pyc
+
+*.spec
