@@ -1,80 +1,85 @@
-# CPU Scheduling Algorithm Simulator (C++ console + Python desktop app)
+# CPU Scheduling Algorithm Simulator (C++ Console + Python Desktop App + Shell Engine)
 
-A C++17 console application for practicing CPU scheduling algorithms, plus a **Python desktop GUI version** (`desktop_app/`) with an SQLite database.
-
-## Desktop application (Python + Tkinter + SQLite)
-No extra packages are needed. It uses only the Python standard library (`tkinter` for the GUI and `sqlite3` for the database), so it starts in under a second.
-
-```powershell
-cd desktop_app
-python main.py          # or double-click run.bat
-```
-
-Features:
-- **Processes tab**: add, edit (double-click/select a row), delete (multi-select or the Delete key) and generate random processes. Every change is saved to SQLite right away.
-- **Scenarios**: create, rename, delete and switch between named process sets. You can import or export the C++ `.txt` format (e.g. `sample_data/processes.txt`).
-- **Simulation tab**: all 6 algorithms, a coloured Gantt chart (hover a block for details), Animate / Pause / Step playback with a speed slider, a per-process table, metric cards and CSV export.
-- **Compare tab**: runs all algorithms side by side, highlights the lowest average waiting time and shows a grouped bar chart.
-- **History tab**: every run is stored in the database with its averages and a timestamp.
-- Event-driven algorithms, so even very long bursts (millions of time units) finish instantly.
-- Results match `simulator.exe` exactly. 720 random runs were cross-checked.
-
-Database: `desktop_app/scheduler.db` is created automatically. Tables: `scenarios`, `processes`, `runs`. You can open it with any SQLite viewer, e.g. DB Browser for SQLite.
-
-Tests: `cd desktop_app; python -m unittest discover -s tests`
-
-Standalone `.exe` (optional): run `desktop_app\build_exe.bat`. It installs PyInstaller and creates `dist\CPUSchedulerDesktop.exe`.
-
-| File | Purpose |
-|---|---|
-| `desktop_app/main.py` | Entry point |
-| `desktop_app/gui.py` | Tkinter user interface |
-| `desktop_app/scheduler.py` | Scheduling algorithms and metrics (no GUI/DB code) |
-| `desktop_app/database.py` | SQLite storage layer |
-| `desktop_app/tests/` | Unit tests |
+A CPU scheduling simulator featuring a **Python Tkinter desktop GUI** backed by native **OS shell scripts** (`scheduler.sh` on macOS/Linux, `scheduler.ps1` on Windows) and SQLite persistence, plus a **C++17 console version** (`src/main.cpp`).
 
 ---
 
-## C++ console version
+## 1. macOS (Console & Desktop GUI)
 
-## Included features
-- Add, display, edit and delete processes
-- Process fields: ID, Arrival Time, Burst Time and Priority
-- FCFS
-- SJF (non-preemptive)
-- SRTF (preemptive)
-- Priority scheduling (preemptive and non-preemptive; smaller number = higher priority)
-- Round Robin with user-selected time quantum
-- ASCII Gantt chart
-- Completion, turnaround, waiting and response time per process
-- Average waiting, turnaround and response time
-- CPU utilization, throughput and context-switch count
-- Compare algorithms (Round Robin uses quantum 2 in comparison)
-- Save and load process scenarios as text files
-- Input validation for basic process values and duplicate IDs
+### Desktop GUI (Bash/AWK Shell Backend)
+Uses only the Python standard library (`tkinter` + `sqlite3`) and built-in `bash` + `awk` (`desktop_app/engine/scheduler.sh`).
 
-## Requirements
-- Windows 10/11
-- g++ with C++17 support (MinGW-w64/MSYS2), or another C++17 compiler
-- VS Code is recommended but not required
+- **One-click app:** Double-click `desktop_app/dist/CPUSchedulerDesktop.app` (or `desktop_app/run.command`).
+- **Run from Terminal:**
+  ```bash
+  cd desktop_app
+  python3 main.py
+  ```
+- **Rebuild `.app` bundle (optional, requires PyInstaller):**
+  ```bash
+  ./desktop_app/build_mac_app.sh
+  ```
 
-## Compile on Windows PowerShell
-Open this folder in VS Code, then open Terminal in the project folder:
-
-```powershell
-g++ -std=c++17 -O2 -Wall -Wextra src/main.cpp -o simulator.exe
-.\simulator.exe
-```
-
-If `g++` is not recognized, install/configure MinGW-w64 or MSYS2 and add its `bin` directory to PATH.
-
-## Compile on macOS/Linux
+### C++ Console Version (macOS)
 ```bash
 g++ -std=c++17 -O2 -Wall -Wextra src/main.cpp -o simulator
 ./simulator
 ```
 
-## Quick test data
+---
+
+## 2. Windows (Console & Desktop GUI)
+
+### Desktop GUI (PowerShell Backend)
+Uses Python standard library (`tkinter` + `sqlite3`) and built-in PowerShell (`desktop_app/engine/scheduler.ps1`).
+
+- **Quick launch:** Double-click `desktop_app\run.bat`.
+- **Run from PowerShell:**
+  ```powershell
+  cd desktop_app
+  python main.py
+  ```
+- **Build standalone `.exe` (optional, needs internet once for PyInstaller):**
+  Double-click `desktop_app\build_exe.bat`. It creates `desktop_app\dist\CPUSchedulerDesktop.exe` with `engine\scheduler.ps1` bundled inside.
+
+### C++ Console Version (Windows)
+Requires `g++` with C++17 support (MinGW-w64 or MSYS2 added to `PATH`):
+```powershell
+g++ -std=c++17 -O2 -Wall -Wextra src/main.cpp -o simulator.exe
+.\simulator.exe
+```
+
+---
+
+## Desktop App Features
+- **Processes tab**: Add, edit (click/select a row), delete (multi-select or Delete key), and generate random processes. Changes save automatically to SQLite (`desktop_app/scheduler.db`).
+- **Scenarios**: Create, rename, delete, and switch between named process sets. Import/export C++ `.txt` format (e.g. `sample_data/processes.txt`).
+- **Simulation tab**: All 6 algorithms, colored Gantt chart (hover a block for details), Animate / Pause / Step playback with speed slider, per-process table, metric cards, dynamic formula & rule guide, and CSV export.
+- **Compare tab**: Runs all 6 algorithms side by side in one shell call, highlights the lowest average waiting time (`★`), and draws a grouped bar chart.
+- **History tab**: Every single-algorithm run is stored in SQLite (`runs` table) with averages and timestamp.
+
+## Project Structure
+
+| File | Purpose |
+|---|---|
+| `desktop_app/main.py` | Desktop app entry point |
+| `desktop_app/gui.py` | Tkinter user interface & charts |
+| `desktop_app/shell_engine.py` | Cross-platform bridge (`scheduler.sh` on macOS/Linux, `scheduler.ps1` on Windows) |
+| `desktop_app/engine/scheduler.sh` | Bash + POSIX AWK scheduling engine (macOS / Linux) |
+| `desktop_app/engine/scheduler.ps1` | PowerShell scheduling engine (Windows) |
+| `desktop_app/scheduler.py` | Pure-Python reference engine, data classes, validation, and `.txt` parser |
+| `desktop_app/database.py` | SQLite storage layer (`scheduler.db`: `scenarios`, `processes`, `runs`) |
+| `desktop_app/tests/` | Unit tests |
+| `src/main.cpp` | Standalone C++17 console simulator |
+
+## Running Tests
+```bash
+cd desktop_app
+python3 -m unittest discover -s tests -v
+```
+*(On Windows PowerShell, use `python -m unittest discover -s tests -v`.)*
+
+## Quick Test Data
 Add these three processes:
 
 | ID | Arrival | Burst | Priority |
@@ -83,17 +88,15 @@ Add these three processes:
 | P2 | 1 | 3 | 1 |
 | P3 | 2 | 2 | 3 |
 
-Then choose option 5 and select FCFS. Expected FCFS order: P1 (0-5), P2 (5-8), P3 (8-10).
+Then run **FCFS**. Expected order: `P1 (0-5)`, `P2 (5-8)`, `P3 (8-10)`.
 
-## Notes and project scope
-The C++ build is the **console/core version**. The graphical interface, animated Step/Pause controls and SQLite persistence are provided by the Python desktop app in `desktop_app/` (Tkinter rather than Qt).
-
-## Scheduling conventions
+## Scheduling Conventions
 - Single CPU; no I/O bursts.
-- CPU starts at time 0; idle intervals are shown when no process is ready.
+- CPU starts at time `0`; idle intervals are shown as `IDLE` (reserved ID).
 - Equal scheduling values are resolved by earlier arrival time, then lexicographically smaller process ID.
-- Priority value 1 is higher than priority value 2.
-- Waiting Time = Turnaround Time - Burst Time.
-- Response Time = First CPU Start - Arrival Time.
-- Throughput = Number of completed processes / elapsed time from 0 to final completion.
-- Context switches count transitions between different non-idle processes; transitions into/out of idle are not counted.
+- Priority value `1` is higher than priority value `2`.
+- `Turnaround Time (TAT) = Completion Time - Arrival Time`
+- `Waiting Time (WT) = Turnaround Time - Burst Time`
+- `Response Time (RT) = First CPU Start - Arrival Time`
+- `Throughput = Number of completed processes / Total elapsed time`
+- `Context Switches` count transitions between different non-idle processes; transitions into/out of `IDLE` are excluded.
